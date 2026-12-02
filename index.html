@@ -328,7 +328,6 @@ function place(){const o=st.order,P=o.map(i=>PEOPLE[i]),bd=P.map(p=>p.bd/1000),h
  o.forEach((pi,seat)=>{const d=rearD[pi];d.seat=seat;d.root.position.set(X[seat],cfg.HY+(seat===1?cfg.cR:0),0);legPose(d,12);setBelt(d,seat===2?-1:1)});
  const fy=cfg.HF+0.05;driver.seat=3;pass.seat=4;
  driver.root.position.set(0.37,fy,st.D);pass.root.position.set(-0.37,fy,st.D);legPose(pass,28);setBelt(driver,1);setBelt(pass,-1);
- const shY=cfg.HY+rearD[0].Lt*Math.cos(REC);
  pairs=[[rearD[o[0]].delt[0],rearD[o[1]].delt[1]],[rearD[o[1]].delt[0],rearD[o[2]].delt[1]]];
  measure()}
 
@@ -430,7 +429,7 @@ $('#cars').onclick=e=>{const b=e.target.closest('button');if(b)setCar(b.dataset.
 const perms=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
 $('#order').innerHTML=perms.map((p,i)=>`<option value="${i}">${p.map(j=>PEOPLE[j].h+'/'+PEOPLE[j].w).join('  ·  ')}</option>`).join('');
 $('#order').onchange=e=>{if(MET.fly)endScen();st.order=perms[+e.target.value];place()};
-$('#rand').onclick=()=>{if(MET.fly)endScen();let i;do{i=Math.floor(Math.random()*6)}while(perms[i]===st.order);$('#order').value=i;st.order=perms[i];place()};
+$('#rand').onclick=()=>{if(MET.fly)endScen();let i;do{i=Math.floor(Math.random()*6)}while(perms[i].join()===st.order.join());$('#order').value=i;st.order=perms[i];place()};
 const gLi=$('#gL'),gTi=$('#gT');
 const upd=()=>{st.gL=+gLi.value;st.gT=+gTi.value;$('#oL').textContent=st.gL.toFixed(2)+' g';$('#oT').textContent=st.gT.toFixed(2)+' g'};
 gLi.oninput=gTi.oninput=()=>{endScen();upd()};

@@ -146,9 +146,10 @@ const CARS={
  ev4:{n:'EV4',full:'더 기아 EV4 (세단)',SR:1.412,HR:1.396,head:0.944,HY:0.29,HF:0.26,cR:0.02,tun:0,D:0.92,body:'sedan'},
  ev5:{n:'EV5',full:'더 기아 EV5',SR:1.425,HR:1.352,head:1.024,HY:0.34,HF:0.31,cR:0.02,tun:0,D:0.98,body:'cuv'},
  kona:{n:'코나',full:'디 올 뉴 코나 가솔린',SR:1.402,HR:1.331,head:0.973,HY:0.34,HF:0.30,cR:0.03,tun:0.06,D:0.89,body:'suv'},
- sportage:{n:'스포티지',full:'스포티지 가솔린 (NQ5)',SR:1.412,HR:1.356,head:1.001,HY:0.36,HF:0.31,cR:0.03,tun:0.06,D:0.98,body:'suv'}};
-const CARSUB={seltos:'2세대',ev6:'롱레인지',tucson:'NX4',avante:'쏘카·21년 HEV',ev3:'소형 전기 SUV',ev4:'전기 세단',ev5:'중형 전기 SUV',kona:'SX2 가솔린',sportage:'NQ5 가솔린'};
-const SEATN=['운전석 뒤','가운데','조수석 뒤'];
+ sportage:{n:'스포티지',full:'스포티지 가솔린 (NQ5)',SR:1.412,HR:1.356,head:1.001,HY:0.36,HF:0.31,cR:0.03,tun:0.06,D:0.98,body:'suv'},
+ ev9:{n:'EV9',full:'더 기아 EV9 (7인승)',SR:1.524,HR:1.471,head:1.011,HY:0.36,HF:0.32,cR:0.02,tun:0,D:1.00,body:'cuv',row3:{SR:1.397,HR:1.064,head:1.003,HY:0.368,Z:0.78}}};
+const CARSUB={seltos:'2세대',ev6:'롱레인지',tucson:'NX4',avante:'쏘카·21년 HEV',ev3:'소형 전기 SUV',ev4:'전기 세단',ev5:'중형 전기 SUV',kona:'SX2 가솔린',sportage:'NQ5 가솔린',ev9:'3열 7인승'};
+const SEATN=['운전석 뒤','가운데','조수석 뒤',,,'3열 운전석 뒤','3열 조수석 뒤'];
 const st={car:'seltos',order:[0,1,2],front:false,roof:false,D:0.90,gL:0,gT:0,scen:null,t0:0};
 let cfg=CARS.seltos;
 const touch=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window&&navigator.maxTouchPoints>0);
@@ -193,17 +194,18 @@ const roofRef=()=>cfg.HY+cfg.head-SAE;
 function glassBetween(a,b,w,m){/* a,b: [y,z] */const dy=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dy,dz);const p=new THREE.Mesh(new THREE.PlaneGeometry(w,L),m);p.position.set(0,(a[0]+b[0])/2,(a[1]+b[1])/2);p.rotation.x=Math.atan2(dz,dy);return p}
 function buildShell(){
  shell.clear();fronts=[];const c=cfg,y0=c.HY,hip=c.HR/2,sh=c.SR/2,yB=y0+0.60,rw=sh-0.075,yR=roofRef(),yEdge=yR+yRoofRel(rw),fo=c.HF-0.30;
- const sedan=c.body==='sedan',rz=sedan?-0.55:-1.0;
- const f=box(2*sh+0.06,0.04,3.4,mat.floor);f.position.set(0,-0.02,0.25);shell.add(f);
+ const ex=c.row3?c.row3.Z:0,sedan=c.body==='sedan',rz=(sedan?-0.55:-1.0)-ex;
+ const f=box(2*sh+0.06,0.04,3.4+ex,mat.floor);f.position.set(0,-0.02,0.25-ex/2);shell.add(f);
  if(c.tun){const t=box(0.24,c.tun,2.4,mat.floor);t.position.set(0,c.tun/2,0.7);shell.add(t)}
  if(sedan){const ps=box(2*sh-0.1,0.03,0.4,mat.trimL);ps.position.set(0,y0+0.60,-0.72);shell.add(ps)}
- else{const cg=box(2*sh-0.1,0.02,0.9,mat.floor);cg.position.set(0,y0-0.03,-0.85);shell.add(cg)}
+ else{const cg=box(2*sh-0.1,0.02,0.9,mat.floor);cg.position.set(0,y0-0.03,-0.85-ex);shell.add(cg)}
  const prof=[[sh+0.017,0],[hip+0.014,y0-0.1],[hip,y0],[hip,y0+0.12],[hip-0.03,y0+0.17],[hip-0.03,y0+0.21],[Math.max(hip,sh-0.004),y0+0.26],[sh,y0+0.45],[sh+0.007,yB],[sh+0.1,yB],[sh+0.1,0]];
  const mk=sign=>{const s=new THREE.Shape();prof.forEach(([x,y],i)=>i?s.lineTo(x,y):s.moveTo(x,y));
-  const m=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:3.0,bevelEnabled:false}),mat.trim);m.position.z=-1.3;m.scale.x=sign;m.receiveShadow=m.castShadow=true;
+  const m=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:3.0+ex,bevelEnabled:false}),mat.trim);m.position.z=-1.3-ex;m.scale.x=sign;m.receiveShadow=m.castShadow=true;
   const g=new THREE.Group();g.add(m);const gx0=sh+0.007,gx1=rw,ang=Math.atan2(gx0-gx1,yEdge-yB),gl=Math.hypot(gx0-gx1,yEdge-yB);
   const pane=(z0,z1,mm,th=0.012)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(th,gl,z1-z0),mm);b.position.set(sign*(gx0+gx1)/2,(yB+yEdge)/2,(z0+z1)/2);b.rotation.z=sign*ang;b.castShadow=mm!==mat.glass;return b};
-  g.add(pane(-0.42,0.53,mat.glass),pane(0.67,1.5,mat.glass),pane(0.53,0.67,mat.trimL,0.07),pane(sedan?-0.6:-1.2,-0.42,mat.trimL,0.07),pane(1.5,1.62,mat.trimL,0.07));
+  g.add(pane(-0.42,0.53,mat.glass),pane(0.67,1.5,mat.glass),pane(0.53,0.67,mat.trimL,0.07),pane(1.5,1.62,mat.trimL,0.07));
+  if(ex)g.add(pane(-0.56,-0.42,mat.trimL,0.07),pane(-0.42-ex*0.95,-0.56,mat.glass),pane(-1.2-ex,-0.42-ex*0.95,mat.trimL,0.07));else g.add(pane(sedan?-0.6:-1.2,-0.42,mat.trimL,0.07));
   const ar=box(0.06,0.04,0.5,mat.trimL);ar.position.set(sign*(hip-0.03),y0+0.205,0.05);g.add(ar);
   const hd=box(0.02,0.03,0.12,mat.metal);hd.position.set(sign*(sh-0.03),y0+0.37,0.42);g.add(hd);return g};
  wallL=mk(1);shell.add(wallL,mk(-1));
@@ -212,7 +214,7 @@ function buildShell(){
   for(let i=N;i>=0;i--){const x=-rw+2*rw*i/N;s.lineTo(x,yRoofRel(x)+0.03)}
   const m=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:1.05-rz,bevelEnabled:false}),mat.head);m.position.set(0,yR,rz);m.receiveShadow=true;roof.add(m);
   roof.add(glassBetween([c.HF+0.62,1.68],[yR+0.02,1.05],2*rw,mat.glass));
-  roof.add(sedan?glassBetween([yR+0.01,rz],[y0+0.62,-0.95],2*rw,mat.glass):glassBetween([yR+0.01,rz],[y0+0.62,-1.22],2*rw,mat.glass));}
+  roof.add(sedan?glassBetween([yR+0.01,rz],[y0+0.62,-0.95],2*rw,mat.glass):glassBetween([yR+0.01,rz],[y0+0.62,-1.22-ex],2*rw,mat.glass));}
  roof.visible=!st.roof;
  // rear bench
  {const g=new THREE.Group();g.position.y=y0-0.35;shell.add(g);const ow=(2*hip-0.06-0.36)/2;
@@ -221,6 +223,15 @@ function buildShell(){
   const bb0=box(2*hip-0.04,0.66,0.13,mat.seat);bb0.position.set(0,0.33,-0.065);b.add(bb0);
   const sp=box(0.006,0.6,0.135,mat.dk);sp.position.set(-0.13,0.33,-0.065);b.add(sp);
   [[0.42,0.26,0.17],[-0.42,0.26,0.17],[0,0.2,0.12]].forEach(([x,w,h])=>{const hr=box(w,h,0.09,mat.seatC);hr.position.set(x,0.70+h/2,-0.06);b.add(hr)});}
+ // 3rd-row bench (2 seats) and narrower 3rd-row sides (wheel arch / trim)
+ if(c.row3){const r3=c.row3,y3=r3.HY,z3=-r3.Z,h3=r3.HR/2,s3=r3.SR/2,w3=h3-0.03;
+  const g=new THREE.Group();g.position.set(0,y3-0.35,z3);shell.add(g);
+  [1,-1].forEach(sg=>{const q=box(w3,0.14,0.5,mat.seat);q.position.set(sg*w3/2,0.235,0.13);q.rotation.x=-5*D2R;g.add(q)});
+  const b=new THREE.Group();b.position.set(0,0.29,-0.12);b.rotation.x=-REC;g.add(b);
+  const bb=box(2*h3-0.04,0.62,0.12,mat.seat);bb.position.set(0,0.31,-0.06);b.add(bb);
+  [1,-1].forEach(sg=>{const hr=box(0.26,0.17,0.09,mat.seatC);hr.position.set(sg*h3/2,0.745,-0.06);b.add(hr)});
+  [1,-1].forEach(sg=>{const lw=sh+0.02-h3,lo=box(lw,y3+0.2,0.75,mat.trim);lo.position.set(sg*(h3+lw/2),(y3+0.2)/2,z3-0.075);shell.add(lo);
+   const uw=sh+0.02-s3,uh=yB-(y3+0.2),up=box(uw,uh,0.75,mat.trim);up.position.set(sg*(s3+uw/2),y3+0.2+uh/2,z3-0.075);shell.add(up)})}
  // front seats
  [0.37,-0.37].forEach(x=>{const g=new THREE.Group();g.position.set(x,fo,st.D);shell.add(g);fronts.push(g);
   const q=box(0.5,0.12,0.5,mat.front);q.position.set(0,0.24,0.10);q.rotation.x=-6*D2R;g.add(q);
@@ -307,7 +318,9 @@ function makeDummy(p,o){const k=v=>v/1000,G=()=>new THREE.Group(),mt=o.mats;
 const rearD=PEOPLE.map(p=>makeDummy(p,{mats:rearMat,arms:'lap',legs:'rear'}));
 const driver=makeDummy(DRIVER,{mats:frontMat,arms:'ik',legs:'ik',crown:true,front:true});
 const pass=makeDummy(PASS,{mats:frontMat,arms:'lap',legs:'rear',front:true});
-const allD=[...rearD,driver,pass];
+const row3D=PEOPLE.map(p=>makeDummy(p,{mats:rearMat,arms:'lap',legs:'rear'}));row3D.forEach(d=>{d.seat=-1;d.root.visible=false});
+const allD=[...rearD,driver,pass,...row3D];
+const backDs=()=>[...rearD,...row3D.filter(d=>d.root.visible)];
 allD.forEach(d=>{car.add(d.root);Object.values(d.limbs).flat().forEach(l=>Object.values(l).forEach(m=>{if(m&&m.isObject3D)car.add(m)}))});
 const lensMat=new THREE.MeshBasicMaterial({color:'#ff3b41',depthTest:false,transparent:true,opacity:0.9});
 const lens=[0,1].map(()=>{const m=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),lensMat);m.renderOrder=10;m.visible=false;car.add(m);return m});let pairs=[];
@@ -316,10 +329,10 @@ function updLens(){lens.forEach((m,i)=>{const pr=pairs[i];if(!pr){m.visible=fals
  const ca=car.worldToLocal(a.getWorldPosition(new THREE.Vector3())),cb=car.worldToLocal(b.getWorldPosition(new THREE.Vector3()));
  const ra=a.geometry.parameters.radius,rb=b.geometry.parameters.radius,dv=cb.clone().sub(ca),dd=dv.length(),w=ra+rb-dd;if(w<=0.001){m.visible=false;return}
  dv.normalize();const ar=Math.sqrt(Math.max(0,ra*ra-(ra-w/2)**2));m.visible=true;m.position.copy(ca).add(dv.clone().multiplyScalar(ra-w/2));m.quaternion.setFromUnitVectors(XV,dv);m.scale.set(w/2*1.1,ar*1.05,ar*1.05)})}
-const kneeMarks=[];for(let i=0;i<6;i++){const m=box(0.07,0.07,0.012,mat.ov);m.renderOrder=9;m.castShadow=false;m.visible=false;car.add(m);kneeMarks.push(m)}
+const kneeMarks=[];for(let i=0;i<10;i++){const m=box(0.07,0.07,0.012,mat.ov);m.renderOrder=9;m.castShadow=false;m.visible=false;car.add(m);kneeMarks.push(m)}
 
 // ---- layout
-const layout={x:[0,0,0],ov:[0,0],gapsHip:[0,0]};
+const layout={x:[0,0,0],ov:[0,0],gapsHip:[0,0],ov3:0};
 function legPose(d,shTilt){const kneeY=d.p.khs/1000-0.05-d.root.position.y,a=Math.asin(Math.max(-0.5,Math.min(0.85,kneeY/d.thL)));
  d.knees.forEach(h=>{h.rotation.x=-a});d.shanks.forEach(g=>{g.rotation.x=a-shTilt*D2R})}
 function setBelt(d,side){const sx=d.sx,Lt=d.Lt;const a0=new THREE.Vector3(side*sx*0.8,Lt-0.02,d.p.cd/2000+0.012),a1=new THREE.Vector3(-side*d.p.hb/2400,0.08,d.p.cd/2000*0.9+0.01);
@@ -333,32 +346,38 @@ function place(){const o=st.order,P=o.map(i=>PEOPLE[i]),bd=P.map(p=>p.bd/1000),h
  const fy=cfg.HF+0.05;driver.seat=3;pass.seat=4;
  driver.root.position.set(0.37,fy,st.D);pass.root.position.set(-0.37,fy,st.D);legPose(pass,28);setBelt(driver,1);setBelt(pass,-1);
  pairs=[[rearD[o[0]].delt[0],rearD[o[1]].delt[1]],[rearD[o[1]].delt[0],rearD[o[2]].delt[1]]];
+ // 3rd row: same builds as the two outboard 2nd-row people
+ row3D.forEach(d=>{d.seat=-1;d.root.visible=false});const r3=cfg.row3;
+ if(r3){const L=row3D[o[0]],Rt=row3D[o[2]],xl=r3.SR/2-L.p.bd/2000,xr=-(r3.SR/2-Rt.p.bd/2000);
+  [[L,5,xl,1],[Rt,6,xr,-1]].forEach(([d,s,x,sd])=>{d.seat=s;d.root.visible=true;d.root.position.set(x,r3.HY,-r3.Z);legPose(d,12);setBelt(d,sd)});
+  layout.ov3=(xr+Rt.p.bd/2000)-(xl-L.p.bd/2000)}
  measure()}
 
 // ---- measure
 const v3=new THREE.Vector3(),meas=[];
 const fo=()=>cfg.HF-0.30;
 function frontRearZ(y){return st.D-0.23-0.424*(y-(0.213+fo()))}
-function measure(){const sv=rearD.map(d=>({...d.dyn}));rearD.forEach(d=>{d.dyn.tp=d.dyn.tr=d.dyn.hp=d.dyn.hr=0;pose(d)});
- scene.updateMatrixWorld(true);const kp=[];let mi=0;kneeMarks.forEach(m=>m.visible=false);
- rearD.forEach(d=>{const top=car.worldToLocal(d.head.localToWorld(v3.set(0,d.headH,0.01)));const hc=roofRef()+yRoofRel(top.x)-top.y;
+function row2BackZ(y){return -0.12-0.13/Math.cos(REC)-Math.tan(REC)*(y-cfg.HY+0.06)}
+function measure(){const BD=backDs(),sv=BD.map(d=>({...d.dyn}));BD.forEach(d=>{d.dyn.tp=d.dyn.tr=d.dyn.hp=d.dyn.hr=0;pose(d)});
+ scene.updateMatrixWorld(true);const kp=[];let mi=0;kneeMarks.forEach(m=>m.visible=false);meas.length=0;
+ BD.forEach(d=>{const top=car.worldToLocal(d.head.localToWorld(v3.set(0,d.headH,0.01)));const hc=roofRef()+yRoofRel(top.x)-top.y;
   let kc=9;d.kneeM.forEach(m=>m.material=d.mt.jt);
-  d.knees.forEach((h,i)=>{const c=car.worldToLocal(h.localToWorld(new THREE.Vector3(0,0,d.thL)));const fz=frontRearZ(c.y),g=fz-(c.z+d.rT);kc=Math.min(kc,g);kp.push({d,i,c});
-   if(g<=0){d.kneeM[i].material=mat.red;const m=kneeMarks[mi++];m.visible=true;m.position.set(c.x,c.y,fz-0.004)}});
+  d.knees.forEach((h,i)=>{const c=car.worldToLocal(h.localToWorld(new THREE.Vector3(0,0,d.thL)));const fz=d.seat>4?row2BackZ(c.y):frontRearZ(c.y),g=fz-(c.z+d.rT);kc=Math.min(kc,g);kp.push({d,i,c});
+   if(g<=0&&mi<kneeMarks.length){d.kneeM[i].material=mat.red;const m=kneeMarks[mi++];m.visible=true;m.position.set(c.x,c.y,fz-0.004)}else if(g<=0)d.kneeM[i].material=mat.red});
   meas[d.seat]={d,hc,kc,kk:false}});
  // knee-knee (adjacent rows)
  kp.forEach(a=>kp.forEach(b=>{if(a.d.seat+1!==b.d.seat)return;const dist=Math.hypot(a.c.x-b.c.x,a.c.z-b.c.z);
   if(dist<a.d.rT+b.d.rT){a.d.kneeM[a.i].material=mat.red;b.d.kneeM[b.i].material=mat.red;meas[a.d.seat].kk=meas[b.d.seat].kk=true}}));
- rearD.forEach((d,i)=>Object.assign(d.dyn,sv[i]));
+ BD.forEach((d,i)=>Object.assign(d.dyn,sv[i]));
  header();table()}
 function header(){$('#carName').textContent=cfg.full}
-function table(){$('#tbl tbody').innerHTML=meas.map((m,s)=>{const p=m.d.p,hc=Math.round(m.hc*1000),kc=Math.round(m.kc*1000);const shBad=(s<2&&layout.ov[s]>0)||(s>0&&layout.ov[s-1]>0);
+function table(){$('#tbl tbody').innerHTML=meas.map((m,s)=>{const p=m.d.p,hc=Math.round(m.hc*1000),kc=Math.round(m.kc*1000);const shBad=s>4?layout.ov3>0:((s<2&&layout.ov[s]>0)||(s>0&&layout.ov[s-1]>0));
   return `<tr><td>${SEATN[s]}</td><td><span class="dot" style="background:${p.col}"></span>${p.h}cm · ${p.w}kg</td><td class="n ${shBad?'bad':''}">${p.bd}</td><td class="n">${p.hb}</td><td class="n">${p.sh}</td><td class="n ${hc<=0?'bad':''}">${hc} mm</td><td class="n ${kc<=0?'bad':''}">${kc<=0?'닿음 ':''}${kc} mm${m.kk?' · 옆 무릎 닿음':''}</td><td class="n" id="ld${s}">–</td></tr>`}).join('');
  const o=layout.ov.map(v=>Math.round(v*1000)),gh=layout.gapsHip.map(v=>Math.round(v*1000));
- $('#sumLine').textContent=`어깨 겹침: 운전석 뒤–가운데 ${o[0]}mm, 가운데–조수석 뒤 ${o[1]}mm (바깥 두 사람 어깨가 문에 닿은 상태 기준). 엉덩이 사이 틈: ${gh[0]}mm / ${gh[1]}mm.`}
+ $('#sumLine').textContent=`어깨 겹침: 운전석 뒤–가운데 ${o[0]}mm, 가운데–조수석 뒤 ${o[1]}mm (바깥 두 사람 어깨가 문에 닿은 상태 기준). 엉덩이 사이 틈: ${gh[0]}mm / ${gh[1]}mm.`+(cfg.row3?` 3열 두 사람 어깨 사이 틈: ${Math.round(-layout.ov3*1000)}mm (3열은 2열 양옆 두 사람과 같은 체격).`:'')}
 
 // ---- pose
-function pose(d){const y=d.dyn,rec=d.seat>2?FREC:REC;
+function pose(d){const y=d.dyn,rec=(d.seat===3||d.seat===4)?FREC:REC;
  d.tor.rotation.set(-rec+y.tp*D2R,0,-y.tr*D2R,'XYZ');d.nk.rotation.set(rec*0.7+y.hp*D2R,0,-y.hr*D2R,'XYZ');d.sh.forEach(s=>{s.scale.x=y.sq})}
 const tmp=[new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()];
 function driverIK(steer,brake,acc,fb){scene.updateMatrixWorld(true);const d=driver;
@@ -390,7 +409,7 @@ function metImpact(){MET.hit=true;MET.shake=1;scene.updateMatrixWorld(true);
  fronts.forEach(f=>shell.remove(f));const rc=shell.clone(true);fronts.forEach(f=>shell.add(f));
  rc.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.clippingPlanes=[MET.rp];MET.clipped.push(o.material)}});fly.add(rc);MET.rc=rc;
  shell.traverse(o=>{if(o.isMesh&&o.material!==mat.front&&o.material!==mat.frontH){o.material.clippingPlanes=[MET.fp];MET.clipped.push(o.material)}});
- rearD.forEach(d=>{fly.attach(d.root);d.dyn.hpv=(Math.random()-.5)*400;d.dyn.trv=(Math.random()-.5)*300;d.dyn.tpv=-200});
+ backDs().forEach(d=>{fly.attach(d.root);d.dyn.hpv=(Math.random()-.5)*400;d.dyn.trv=(Math.random()-.5)*300;d.dyn.tpv=-200});
  MET.v.set((Math.random()-.5)*0.8,3.4,-2.6);MET.w.set(-0.9-Math.random()*0.5,(Math.random()-.5)*0.9,(Math.random()-.5)*0.9);
  // flash + shockwave + debris
  const fl=new THREE.PointLight(0xffd28a,6,12);fl.position.set(0,1,0.3);scene.add(fl);MET.flash=fl;MET.objs.push(fl);
@@ -409,9 +428,9 @@ function metTick(t,dt){if(!MET.on)return;
  MET.shake=Math.max(0,1-ta/0.8)}
 function metEnd(){if(!MET.on&&!MET.fly)return;MET.on=false;
  MET.objs.forEach(o=>{scene.remove(o)});MET.objs=[];MET.deb=[];MET.met=null;MET.flash=null;MET.sw=null;MET.shake=0;
- if(MET.fly){rearD.forEach(d=>car.add(d.root));car.remove(MET.fly);MET.fly=null}
+ if(MET.fly){[...rearD,...row3D].forEach(d=>car.add(d.root));car.remove(MET.fly);MET.fly=null}
  MET.clipped.forEach(m=>{m.clippingPlanes=null;m.needsUpdate=true});MET.clipped=[];MET.fp.copy(MET.fpB);MET.rp.copy(MET.rpB);
- rearD.forEach(d=>Object.assign(d.dyn,{tp:0,tpv:0,tr:0,trv:0,hp:0,hpv:0,hr:0,hrv:0}));place()}
+ [...rearD,...row3D].forEach(d=>Object.assign(d.dyn,{tp:0,tpv:0,tr:0,trv:0,hp:0,hpv:0,hr:0,hrv:0}));place()}
 function endScen(){if(st.scen&&st.scen.end)st.scen.end();st.scen=null;document.querySelectorAll('#scen button').forEach(x=>x.classList.remove('on'))}
 const S=[
  {k:'acc',n:'급가속',d:4,f:t=>[-0.6*ramp(t,0,0.2)*(1-ramp(t,2.8,3.2)),0],s:'전기차급 급가속 약 0.6g, 몸이 등받이로 눌립니다'},
@@ -419,7 +438,7 @@ const S=[
  {k:'lt',n:'좌회전',d:4,f:t=>[0,-0.45*ramp(t,0,0.6)*(1-ramp(t,2.6,3.2))],s:'횡 0.45g, 몸이 오른쪽(조수석 뒤)으로 쏠림'},
  {k:'rt',n:'우회전',d:4,f:t=>[0,0.45*ramp(t,0,0.6)*(1-ramp(t,2.6,3.2))],s:'횡 0.45g, 몸이 왼쪽(운전석 뒤)으로 쏠림'},
  {k:'sl',n:'연속 S자',d:8,f:t=>[0,t<7.2?0.5*Math.sin(2*Math.PI*t/1.8):0],s:'좌우 0.5g 반복'},
- {k:'met',n:'☄ 운석 충돌',d:7.5,start:metStart,tick:metTick,end:metEnd,f:t=>t<1.2?[0,0]:[-1.6*Math.exp(-(t-1.2)*3)*Math.cos((t-1.2)*9),0.5*Math.exp(-(t-1.2)*2.5)*Math.sin((t-1.2)*11)],s:'운석이 차 뒤쪽에 떨어져 2열이 통째로 뜯겨 날아갑니다. 끝나면 원래대로 돌아옵니다.'},
+ {k:'met',n:'☄ 운석 충돌',d:7.5,start:metStart,tick:metTick,end:metEnd,f:t=>t<1.2?[0,0]:[-1.6*Math.exp(-(t-1.2)*3)*Math.cos((t-1.2)*9),0.5*Math.exp(-(t-1.2)*2.5)*Math.sin((t-1.2)*11)],s:'운석이 차 뒤쪽에 떨어져 2열(3열 차는 3열까지)이 통째로 뜯겨 날아갑니다. 끝나면 원래대로 돌아옵니다.'},
  {k:'city',n:'시내 한 바퀴',d:12,f:t=>t<3?[-0.25*ramp(t,0,0.5)*(1-ramp(t,2.4,3)),0]:t<6?[0,-0.35*ramp(t,3.2,3.8)*(1-ramp(t,5.2,5.8))]:t<9?[0,0.3*ramp(t,6.2,6.8)*(1-ramp(t,8.2,8.8))]:[0.55*ramp(t,9.2,9.5)*(1-ramp(t,11,11.2)),0],s:'가속 → 좌회전 → 우회전 → 제동'}];
 $('#scen').innerHTML=S.map(s=>`<button data-s="${s.k}">${s.n}</button>`).join('');
 $('#scen').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;endScen();st.scen=S.find(x=>x.k===b.dataset.s);st.t0=performance.now();if(st.scen.start)st.scen.start();
@@ -448,8 +467,8 @@ const C={pos:new THREE.Vector3(),yaw:Math.PI,pitch:-0.1,fov:55};
 let curPreset=0;
 const CAMS=[
  {n:'앞에서 뒤 보기',f:()=>{set(0,cfg.HY+0.67,1.05,Math.PI,-0.16,58);setCk('#optFront',true);setCk('#optRoof',false)}},
- {n:'위에서',f:()=>{set(0,2.8,0.35,Math.PI,-1.5,52);setCk('#optRoof',true);setCk('#optFront',false)}},
- {n:'측면 단면',f:()=>{set(2.5,cfg.HY+0.6,0.45,-Math.PI/2,-0.05,48);setCk('#optRoof',false);setCk('#optFront',false)},door:true},
+ {n:'위에서',f:()=>{const e=cfg.row3?cfg.row3.Z:0;set(0,2.8+e*0.6,0.35-e/2,Math.PI,-1.5,52);setCk('#optRoof',true);setCk('#optFront',false)}},
+ {n:'측면 단면',f:()=>{const e=cfg.row3?cfg.row3.Z:0;set(2.5+e*0.6,cfg.HY+0.6,0.45-e/2,-Math.PI/2,-0.05,48);setCk('#optRoof',false);setCk('#optFront',false)},door:true},
  {n:'조수석에서 돌아보기',f:()=>{const e=eye(pass);set(e.x,e.y,e.z,Math.PI+0.3,-0.25,70,pass);setCk('#optFront',false);setCk('#optRoof',false)}},
  {n:'가운데 사람 시점',f:()=>{const d=rearD.find(x=>x.seat===1);const e=eye(d);set(e.x,e.y,e.z,0,-0.12,90,d);setCk('#optRoof',false)}},
  {n:'페달 보기',f:()=>{set(0.14,cfg.HF+0.34,1.28,0.54,-0.9,70);setCk('#optFront',true);setCk('#optRoof',false)}},
@@ -502,9 +521,9 @@ function frame(){const now=performance.now(),dt=Math.min(0.05,(now-last)/1000);l
  for(let i=0;i<n;i++){
   spring(body,'p',1.4*gL,5,0.7,h);spring(body,'r',-2.6*gT,5,0.7,h);
   spring(ctl,'st',Math.max(-170,Math.min(170,gT*230)),6,0.8,h);
-  allD.forEach(d=>{const y=d.dyn,rear=d.seat<3,toward=gT>0?0:2,atWall=rear&&d.seat===toward&&Math.abs(gT)>0.02,mf=d.p.w/80;
+  allD.forEach(d=>{const y=d.dyn,rear=d.seat<3||d.seat>4,rs=d.seat===5?0:d.seat===6?2:d.seat,toward=gT>0?0:2,atWall=rear&&rs===toward&&Math.abs(gT)>0.02,mf=d.p.w/80;
    const tpT=gL>=0?13*gL*Math.sqrt(mf):4*gL,trT=gT*(rear?(atWall?1.5:3.5):5)*mf,hpT=gL>=0?15*gL:9*gL;let hrT=gT*16;
-   if(rear&&d.seat!==1&&((d.seat===0&&gT>0)||(d.seat===2&&gT<0))){const lim=Math.max(0,(cfg.SR/2-0.07-Math.abs(d.root.position.x)-d.p.hbr/2000)/(d.neckL+d.headH*0.5))/D2R;hrT=Math.sign(hrT)*Math.min(Math.abs(hrT),lim*0.9+2)}
+   if(rear&&rs!==1&&((rs===0&&gT>0)||(rs===2&&gT<0))){const lim=Math.max(0,(((d.seat>4&&cfg.row3)?cfg.row3.SR:cfg.SR)/2-0.07-Math.abs(d.root.position.x)-d.p.hbr/2000)/(d.neckL+d.headH*0.5))/D2R;hrT=Math.sign(hrT)*Math.min(Math.abs(hrT),lim*0.9+2)}
    spring(y,'tp',tpT,7,0.55,h);spring(y,'tr',trT,7,0.6,h);spring(y,'hp',hpT,9,0.33,h);spring(y,'hr',hrT,9,0.35,h);
    const sqT=atWall?1-0.05*Math.abs(gT):1;y.sq+=(sqT-y.sq)*Math.min(1,h*10)})}
  const brT=Math.max(0,Math.min(1,gL/0.85)),acT=Math.max(0,Math.min(1,-gL/0.35))+(Math.abs(gT)>0.05&&gL<=0.02?0.15:0);
@@ -515,8 +534,9 @@ function frame(){const now=performance.now(),dt=Math.min(0.05,(now-last)/1000);l
   $('#gdot').style.transform=`translate(${-gT*36}px,${-gL*36}px)`;
   $('#gtxt').innerHTML=`${g.toFixed(2)} g<span>${lbl} · 브레이크 ${Math.round(ctl.br*100)}% · 가속 ${Math.round(ctl.ac*100)}% · 핸들 ${Math.abs(ctl.st)<2?'0°':(ctl.st<0?'좌 ':'우 ')+Math.round(Math.abs(ctl.st))+'°'}</span>`;
   const ms=st.order.map(i=>PEOPLE[i].w),gg=9.81;
-  meas.forEach((m,si)=>{const el=$('#ld'+si);if(!el)return;let N=0;
-   if(gT>0.02)N=ms.slice(si+1).reduce((a,b)=>a+b,0)*gT*gg;else if(gT<-0.02)N=ms.slice(0,si).reduce((a,b)=>a+b,0)*-gT*gg;
+  const ms3=[ms[0],ms[2]];
+  meas.forEach((m,si)=>{const el=$('#ld'+si);if(!el)return;let N=0;const L=si>4?ms3:ms,j=si>4?si-5:si;
+   if(gT>0.02)N=L.slice(j+1).reduce((a,b)=>a+b,0)*gT*gg;else if(gT<-0.02)N=L.slice(0,j).reduce((a,b)=>a+b,0)*-gT*gg;
    el.textContent=N>1?`${Math.round(N)} N (≈${Math.round(N/gg)} kgf)`:'–'})}
  applyCam();R.render(scene,cam);requestAnimationFrame(frame)}
 

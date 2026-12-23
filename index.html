@@ -63,8 +63,7 @@ label.ck input{width:20px;height:20px;accent-color:var(--yel)}
 .sl output{text-align:right;font:600 16px "Barlow Condensed";white-space:nowrap}
 .note{font-size:13px;color:#9da2a8;margin:0}
 .hrow{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin-bottom:6px}.hrow h1{margin:0;flex:1 1 420px}
-.cars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;flex:0 1 480px;width:100%}
-.cars button{padding:4px 8px;line-height:1.2}.cars button:not(.on){background:#24282d}
+.cars{flex:0 1 360px;width:100%}
 h2{font:700 clamp(24px,3vw,32px)/1.1 "IBM Plex Sans KR";margin:0 0 6px;text-wrap:balance}
 .sub{color:var(--mute);margin:0 0 18px;max-width:70ch}
 table{width:100%;border-collapse:collapse;font-size:15px}
@@ -80,7 +79,7 @@ th.n{font:600 13px "IBM Plex Sans KR"}
 </head>
 <body>
 <header class="band top"><div class="wrap">
-  <div class="hrow"><h1>카피바라갤러리 자동차 실내 시뮬레이터</h1><div class="cars" id="cars" role="group" aria-label="차종 선택"></div></div>
+  <div class="hrow"><h1>카피바라갤러리 자동차 실내 시뮬레이터</h1><select class="cars" id="cars" aria-label="차종 선택"></select></div>
   <p class="lede" id="carName" style="font-size:20px;color:#f2c230;font-weight:600"></p>
 </div></header>
 
@@ -142,8 +141,13 @@ const CARS={
  seltos:{n:'셀토스',full:'디 올 뉴 셀토스',SR:1.407,HR:1.372,head:0.989,HY:0.35,HF:0.30,cR:0.03,tun:0.06,D:0.90,body:'suv'},
  ev6:{n:'EV6-주말',full:'EV6 롱레인지',SR:1.412,HR:1.351,head:0.965,HY:0.31,HF:0.29,cR:0.02,tun:0,D:0.97,body:'cuv'},
  tucson:{n:'투싼',full:'올 뉴 투싼',SR:1.422,HR:1.369,head:1.003,HY:0.36,HF:0.31,cR:0.03,tun:0.06,D:0.98,body:'suv'},
- avante:{n:'아반떼',full:'아반떼 하이브리드(21년식)',SR:1.412,HR:1.283,head:0.947,HY:0.30,HF:0.25,cR:0.04,tun:0.11,D:0.88,body:'sedan'}};
-const CARSUB={seltos:'2세대',ev6:'롱레인지',tucson:'NX4',avante:'쏘카·21년 HEV'};
+ avante:{n:'아반떼',full:'아반떼 하이브리드(21년식)',SR:1.412,HR:1.283,head:0.947,HY:0.30,HF:0.25,cR:0.04,tun:0.11,D:0.88,body:'sedan'},
+ ev3:{n:'EV3',full:'더 기아 EV3',SR:1.400,HR:1.346,head:0.955,HY:0.33,HF:0.30,cR:0.02,tun:0,D:0.90,body:'cuv'},
+ ev4:{n:'EV4',full:'더 기아 EV4 (세단)',SR:1.412,HR:1.396,head:0.944,HY:0.29,HF:0.26,cR:0.02,tun:0,D:0.92,body:'sedan'},
+ ev5:{n:'EV5',full:'더 기아 EV5',SR:1.425,HR:1.352,head:1.024,HY:0.34,HF:0.31,cR:0.02,tun:0,D:0.98,body:'cuv'},
+ kona:{n:'코나',full:'디 올 뉴 코나 가솔린',SR:1.402,HR:1.331,head:0.973,HY:0.34,HF:0.30,cR:0.03,tun:0.06,D:0.89,body:'suv'},
+ sportage:{n:'스포티지',full:'스포티지 가솔린 (NQ5)',SR:1.412,HR:1.356,head:1.001,HY:0.36,HF:0.31,cR:0.03,tun:0.06,D:0.98,body:'suv'}};
+const CARSUB={seltos:'2세대',ev6:'롱레인지',tucson:'NX4',avante:'쏘카·21년 HEV',ev3:'소형 전기 SUV',ev4:'전기 세단',ev5:'중형 전기 SUV',kona:'SX2 가솔린',sportage:'NQ5 가솔린'};
 const SEATN=['운전석 뒤','가운데','조수석 뒤'];
 const st={car:'seltos',order:[0,1,2],front:false,roof:false,D:0.90,gL:0,gT:0,scen:null,t0:0};
 let cfg=CARS.seltos;
@@ -422,10 +426,10 @@ $('#scen').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
  document.querySelectorAll('#scen button').forEach(x=>x.classList.toggle('on',x===b));$('#scenNote').textContent=st.scen.s});
 
 // ---- controls
-$('#cars').innerHTML=Object.entries(CARS).map(([k,c])=>`<button data-car="${k}">${c.n}<br><small style="opacity:.7">${CARSUB[k]}</small></button>`).join('');
+$('#cars').innerHTML=Object.entries(CARS).map(([k,c])=>`<option value="${k}">${c.n} · ${CARSUB[k]}</option>`).join('');
 function setCar(k){if(MET.on||MET.fly)endScen();st.car=k;cfg=CARS[k];st.D=cfg.D;$('#cD').value=Math.round(st.D*1000);$('#oD').textContent=Math.round(st.D*1000)+' mm';
- document.querySelectorAll('#cars button').forEach(b=>b.classList.toggle('on',b.dataset.car===k));buildShell();place();applyPreset(curPreset)}
-$('#cars').onclick=e=>{const b=e.target.closest('button');if(b)setCar(b.dataset.car)};
+ $('#cars').value=k;buildShell();place();applyPreset(curPreset)}
+$('#cars').onchange=e=>setCar(e.target.value);
 const perms=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
 $('#order').innerHTML=perms.map((p,i)=>`<option value="${i}">${p.map(j=>PEOPLE[j].h+'/'+PEOPLE[j].w).join('  ·  ')}</option>`).join('');
 $('#order').onchange=e=>{if(MET.fly)endScen();st.order=perms[+e.target.value];place()};
